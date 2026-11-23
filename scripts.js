@@ -1,109 +1,94 @@
-// ====== MENU MOBILE (Responsive) ======
-const navToggle = document.querySelector('.nav-toggle');
-const navLinks = document.querySelectorAll('nav ul li');
 
-// Créer un bouton menu mobile (si non présent en HTML)
-const menuToggle = document.createElement('div');
-menuToggle.classList.add('nav-toggle');
-menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
-document.querySelector('nav .container').appendChild(menuToggle);
+// MOBILE MENU
+const menuToggle = document.querySelector('.nav-toggle');
+const navMenu = document.querySelector('nav ul');
 
-menuToggle.addEventListener('click', () => {
-    document.querySelector('nav ul').classList.toggle('active');
-});
-
-// Fermer le menu après clic sur un lien
-navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        document.querySelector('nav ul').classList.remove('active');
+if (menuToggle && navMenu) {
+    menuToggle.addEventListener('click', function() {
+        navMenu.classList.toggle('active');
     });
-});
 
-// ====== ANIMATION AU SCROLL ======
-const animateOnScroll = () => {
-    const elements = document.querySelectorAll('.project-card, .skill');
-    elements.forEach(element => {
-        const elementPosition = element.getBoundingClientRect().top;
-        const screenPosition = window.innerHeight / 1.3;
+    const links = document.querySelectorAll('nav ul li a');
 
-        if (elementPosition < screenPosition) {
-            element.style.opacity = '1';
-            element.style.transform = 'translateY(0)';
-        }
-    });
-};
-
-// Initialisation
-window.addEventListener('load', () => {
-    document.querySelectorAll('.project-card, .skill').forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(20px)';
-        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-    });
-    animateOnScroll();
-});
-
-window.addEventListener('scroll', animateOnScroll);
-
-// ====== FILTRE DE PROJETS (Optionnel) ======
-const filterButtons = document.querySelectorAll('.filter-btn');
-
-if (filterButtons.length > 0) {
-    filterButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const filter = button.getAttribute('data-filter');
-            const projects = document.querySelectorAll('.project-card');
-
-            projects.forEach(project => {
-                if (filter === 'all' || project.classList.contains(filter)) {
-                    project.style.display = 'block';
-                } else {
-                    project.style.display = 'none';
-                }
-            });
-
-            // Mettre à jour le bouton actif
-            filterButtons.forEach(btn => btn.classList.remove('active'));
-            button.classList.add('active');
+    links.forEach(function(link) {
+        link.addEventListener('click', function() {
+            navMenu.classList.remove('active');
         });
     });
 }
 
-// ====== CHANGEMENT DE THÈME (Clair/Sombre) ======
-const themeToggle = document.querySelector('.theme-toggle');
-if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-        document.body.classList.toggle('light-mode');
-        localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
-    });
+// ANIMATION ON SCROLL
+const elements = document.querySelectorAll('.project-card, .skill');
 
-    // Vérifier le thème sauvegardé
-    if (localStorage.getItem('theme') === 'light') {
-        document.body.classList.add('light-mode');
+function showElements() {
+    elements.forEach(function(element) {
+        const position = element.getBoundingClientRect().top;
+
+        if (position < window.innerHeight - 50) {
+            element.classList.add('show');
+        }
+    });
+}
+
+window.addEventListener('scroll', showElements);
+showElements();
+
+// PROJECT FILTER
+const filterButtons = document.querySelectorAll('.filter-btn');
+const projects = document.querySelectorAll('.project-card');
+
+filterButtons.forEach(function(button) {
+    button.addEventListener('click', function() {
+        const category = button.getAttribute('data-filter');
+
+        projects.forEach(function(project) {
+            const projectCategory = project.getAttribute('data-category');
+
+            if (category === 'all' || category === projectCategory) {
+                project.style.display = 'block';
+            } else {
+                project.style.display = 'none';
+            }
+        });
+    });
+});
+
+// DARK / LIGHT MODE
+const themeButton = document.querySelector('.theme-toggle');
+
+if (themeButton) {
+    themeButton.addEventListener('click', function() {
+        document.body.classList.toggle('dark-mode');
+    });
+}
+
+// TYPING EFFECT
+const typedText = document.querySelector('.typed-text');
+
+const texts = [
+    "Marzak Hiba",
+    "Stagiaire en Développement Digital"
+];
+
+let textIndex = 0;
+let characterIndex = 0;
+
+function typeEffect() {
+    if (typedText) {
+        if (characterIndex < texts[textIndex].length) {
+            typedText.textContent += texts[textIndex].charAt(characterIndex);
+            characterIndex++;
+
+            setTimeout(typeEffect, 100);
+        } else {
+            setTimeout(function() {
+                typedText.textContent = "";
+                characterIndex = 0;
+                textIndex = (textIndex + 1) % texts.length;
+                typeEffect();
+            }, 1500);
+        }
     }
 }
 
-// ====== EFFET DE TYPING (Pour la section Hero) ======
-const typedText = document.querySelector('.typed-text');
-if (typedText) {
-    const texts = [,"Marzak Hiba","Stagiaire en Developpement Digital" ];
-    let count = 0;
-    let index = 0;
-    let currentText = '';
-    let letter = '';
-
-    (function type() {
-        if (count === texts.length) count = 0;
-        currentText = texts[count];
-        letter = currentText.slice(0, ++index);
-
-        typedText.textContent = letter;
-        if (letter.length === currentText.length) {
-            count++;
-            index = 0;
-            setTimeout(type, 2000);
-        } else {
-            setTimeout(type, 100);
-        }
-    })();
-}
+typeEffect();
